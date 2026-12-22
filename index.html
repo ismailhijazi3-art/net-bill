@@ -288,6 +288,11 @@
 
     let archive = null;
 
+    // دالة مساعدة لتحديد إذا كان المشترك هو أنت (لاستثنائه من رسائل الجروب)
+    function isMe(name) {
+      return name.includes("إسماعيل") || name.includes("(أنت)");
+    }
+
     function setSyncBadge(text, cls = "") {
       const el = document.getElementById("syncStatus");
       el.textContent = text;
@@ -570,25 +575,29 @@
       showToast(`تمت إضافة "${name}"`);
     });
     document.getElementById("btnRecalc").addEventListener("click", () => recalculateAll(false));
+
     document.getElementById("btnCopyUnpaid").addEventListener("click", () => {
       const state = getCurrentMonth();
       const activeSubs = state.subscribers.filter(s => s.active !== false);
-      const unpaid = activeSubs.filter(s => !s.paid);
+      const unpaid = activeSubs.filter(s => !s.paid && !isMe(s.name));
       const lines = unpaid.map(s => {
         const debt = getDebtDetails(s.name, archive.activeMonthId);
         const debtNote = debt.totalDebt > 0 ? ` + متراكم *${debt.totalDebt} ليرة* (${debt.unpaidMonths.join('، ')})` : "";
         return `- ${s.name} (${formatDevices(s)}): *${s.amount} ليرة*${debtNote}`;
       }).join("\n");
       const msg = `السلام عليكم ورحمة الله وبركاته\n\nتفاصيل اشتراك النت\n*عن شهر ${state.label}*\nالسرعة ${state.speed}\n\nالتكلفة الإجمالية للباقة هي ${Number(state.totalBill).toLocaleString()} ليرة موزعة على ${activeSubs.length} مشتركين\n\n${lines}\n\nنرجو من الإخوة الكرام التكرم بتسديد المبالغ`;
-      navigator.clipboard.writeText(msg).then(() => showToast("تم نسخ رسالة غير المسدّدين!"));
+      navigator.clipboard.writeText(msg).then(() => showToast("تم نسخ رسالة غير المسدّدين (بدون اسمك)!"));
     });
+
     document.getElementById("btnCopyAll").addEventListener("click", () => {
       const state = getCurrentMonth();
       const activeSubs = state.subscribers.filter(s => s.active !== false);
-      const lines = activeSubs.map(s => `- ${s.name} (${formatDevices(s)}): *${s.amount} ليرة*`).join("\n");
+      const others = activeSubs.filter(s => !isMe(s.name));
+      const lines = others.map(s => `- ${s.name} (${formatDevices(s)}): *${s.amount} ليرة*`).join("\n");
       const msg = `السلام عليكم ورحمة الله وبركاته\n\nتفاصيل اشتراك النت\n*عن شهر ${state.label}*\nالسرعة ${state.speed}\n\nالتكلفة الإجمالية للباقة هي ${Number(state.totalBill).toLocaleString()} ليرة موزعة على ${activeSubs.length} مشتركين\n\n${lines}\n\nنرجو من الإخوة الكرام التكرم بتسديد المبالغ`;
-      navigator.clipboard.writeText(msg).then(() => showToast("تم نسخ الرسالة الكاملة!"));
+      navigator.clipboard.writeText(msg).then(() => showToast("تم نسخ الرسالة الكاملة (بدون اسمك)!"));
     });
+
     document.getElementById("monthInput").addEventListener("change", e => { getCurrentMonth().label = e.target.value; saveArchive(); render(); });
     document.getElementById("speedInput").addEventListener("change", e => { getCurrentMonth().speed = e.target.value; saveArchive(); render(); });
     document.getElementById("totalBillInput").addEventListener("change", e => { getCurrentMonth().totalBill = Number(e.target.value) || 0; recalculateAll(true); });
