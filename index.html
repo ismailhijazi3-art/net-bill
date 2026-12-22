@@ -78,6 +78,7 @@
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-wa { background: #25d366; color: #fff; }
+    .btn-stmt { background: #e8f0fe; color: var(--primary); padding: 4px 8px; font-size: 0.76rem; }
     .btn-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #fbbc04; }
     .btn-danger-outline { background: #fff; border: 1px solid #f28b82; color: var(--danger); }
     .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
@@ -88,7 +89,7 @@
       background: var(--card); border-radius: 12px; border: 1px solid var(--border);
       overflow-x: auto;
     }
-    table { width: 100%; border-collapse: collapse; min-width: 880px; }
+    table { width: 100%; border-collapse: collapse; min-width: 920px; }
     th, td { padding: 9px 6px; text-align: center; border-bottom: 1px solid #eee; font-size: 0.86rem; }
     th { background: #f8f9fa; color: var(--muted); font-weight: 600; }
     td.name-col, th.name-col { text-align: right; padding-right: 12px; }
@@ -103,7 +104,7 @@
     .status-paid { background: var(--success-bg); color: var(--success); }
     .status-unpaid { background: var(--danger-bg); color: var(--danger); }
 
-    /* قائمة الجوال المدمجة: سطر واحد فقط (الاسم + دفع؟ + واتساب) */
+    /* قائمة الجوال المدمجة */
     .mobile-list { display: none; }
     .m-row {
       background: var(--card); border: 1px solid var(--border); border-radius: 10px;
@@ -132,6 +133,39 @@
       cursor: pointer; font-weight: 700; color: var(--primary); font-size: 0.92rem; list-style: none;
     }
     details.settings-box[open] > summary { margin-bottom: 10px; }
+
+    /* نافذة كشف الحساب */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: none; align-items: center; justify-content: center;
+      padding: 14px; z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--card); width: 100%; max-width: 480px;
+      border-radius: 14px; padding: 16px; max-height: 85vh; overflow-y: auto;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px;
+    }
+    .modal-head h3 { margin: 0; font-size: 1.05rem; color: var(--primary); }
+    .stmt-summary {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+    }
+    .stmt-stat {
+      background: #f8f9fa; border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 6px; text-align: center;
+    }
+    .stmt-stat small { display: block; font-size: 0.72rem; color: var(--muted); }
+    .stmt-stat strong { font-size: 0.95rem; }
+    .stmt-list { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 12px; }
+    .stmt-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 10px; border-bottom: 1px solid #eee; font-size: 0.86rem;
+    }
+    .stmt-row:last-child { border-bottom: none; }
 
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
@@ -187,10 +221,10 @@
       <button class="btn-outline" id="btnCopyAll">📄 رسالة الكل</button>
     </div>
 
-    <!-- عرض الجوال: صفوف مدمجة (الاسم | دفع؟ | واتساب) -->
+    <!-- عرض الجوال -->
     <div class="mobile-list" id="mobileList"></div>
 
-    <!-- عرض الكمبيوتر: جدول كامل -->
+    <!-- عرض الكمبيوتر -->
     <div class="table-wrap">
       <table>
         <thead>
@@ -212,13 +246,16 @@
       </table>
     </div>
 
-    <!-- الإعدادات والإضافة مطوية ليبقى الجوال نظيفاً -->
+    <!-- الإعدادات والإضافة والسجل السابق -->
     <div class="card">
       <details class="settings-box">
-        <summary>➕ إضافة مشترك جديد / ⚙️ إعدادات الشهر والفاتورة</summary>
+        <summary>➕ إضافة مشترك جديد / ⚙️ إعدادات الشهر والسجل التاريخي</summary>
         <div class="section-title" style="margin-top:8px;">
-          <span>إعدادات المعادلة</span>
-          <button class="btn-warn" id="btnRecalc">🔄 إعادة توزيع الفاتورة</button>
+          <span>إعدادات المعادلة والسجل</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-stmt" id="btnSeedHistory">📥 تحميل السجل التاريخي (7 إلى 11)</button>
+            <button class="btn-warn" id="btnRecalc">🔄 إعادة توزيع الفاتورة</button>
+          </div>
         </div>
         <div class="row-flex" style="margin-bottom:12px;">
           <div class="field"><label>اسم الشهر</label><input type="text" id="monthInput" /></div>
@@ -241,6 +278,23 @@
     </div>
   </div>
 
+  <!-- نافذة كشف الحساب -->
+  <div class="modal-backdrop" id="stmtModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="stmtTitle">📄 كشف حساب</h3>
+        <button class="btn-del-row" id="btnCloseStmt">✖</button>
+      </div>
+      <div class="stmt-summary">
+        <div class="stmt-stat"><small>الإجمالي</small><strong id="stmtTotal">0</strong></div>
+        <div class="stmt-stat"><small>المدفوع</small><strong id="stmtPaid" class="val-success">0</strong></div>
+        <div class="stmt-stat"><small>المتبقي</small><strong id="stmtDue" class="val-danger">0</strong></div>
+      </div>
+      <div class="stmt-list" id="stmtList"></div>
+      <button class="btn-wa" style="width:100%;" id="btnCopyStmt">📋 نسخ كشف الحساب للواتساب</button>
+    </div>
+  </div>
+
   <div class="toast" id="toast">تم التنفيذ!</div>
 
   <script type="module">
@@ -260,38 +314,97 @@
     const db = getFirestore(app);
     const docRef = doc(db, "buildingNet", "archive");
 
-    const baseSubscribers = [
-      { name: "أبو هادي", phones: 3, tvs: 1, laptops: 0, amount: 680, paid: false, active: true },
-      { name: "أحمد فرهود", phones: 2, tvs: 1, laptops: 0, amount: 630, paid: false, active: true },
-      { name: "حسن حمود", phones: 2, tvs: 1, laptops: 0, amount: 630, paid: false, active: true },
-      { name: "أبو حسين", phones: 3, tvs: 0, laptops: 0, amount: 630, paid: false, active: true },
-      { name: "أبو حمود بكر", phones: 2, tvs: 0, laptops: 0, amount: 500, paid: false, active: true },
-      { name: "أبو أسامة علاء", phones: 2, tvs: 0, laptops: 0, amount: 500, paid: false, active: true },
-      { name: "محمد قوقس", phones: 2, tvs: 0, laptops: 1, amount: 650, paid: false, active: true },
-      { name: "د. شفيق", phones: 2, tvs: 0, laptops: 1, amount: 650, paid: false, active: true },
-      { name: "إسماعيل حجازي (أنت)", phones: 2, tvs: 0, laptops: 0, amount: 530, paid: false, active: true }
-    ];
+    function isMe(name) {
+      return name.trim() === "إسماعيل" || name.includes("إسماعيل");
+    }
+
+    function buildHistoryMonths() {
+      const m07 = {
+        label: "تموز (7) 2026",
+        speed: "5 ميغابت",
+        totalBill: 2550,
+        baseFee: 425,
+        weights: { phone: 1, tv: 1.5, laptop: 2 },
+        subscribers: [
+          { name: "أبو هادي", phones: 3, tvs: 1, laptops: 0, amount: 425, paid: true, active: true },
+          { name: "أحمد فرهود", phones: 2, tvs: 1, laptops: 0, amount: 425, paid: true, active: true },
+          { name: "حسن حمود", phones: 2, tvs: 1, laptops: 0, amount: 425, paid: true, active: true },
+          { name: "أبو حمود بكر", phones: 2, tvs: 0, laptops: 0, amount: 425, paid: true, active: true },
+          { name: "أبو أسامة علاء", phones: 2, tvs: 0, laptops: 0, amount: 425, paid: true, active: true },
+          { name: "إسماعيل", phones: 2, tvs: 0, laptops: 0, amount: 425, paid: true, active: true }
+        ]
+      };
+
+      const m08 = {
+        label: "آب (8) 2026",
+        speed: "6 ميغابت",
+        totalBill: 2850,
+        baseFee: 475,
+        weights: { phone: 1, tv: 1.5, laptop: 2 },
+        subscribers: [
+          { name: "أبو هادي", phones: 3, tvs: 1, laptops: 0, amount: 475, paid: true, active: true },
+          { name: "أحمد فرهود", phones: 2, tvs: 1, laptops: 0, amount: 475, paid: true, active: true },
+          { name: "حسن حمود", phones: 2, tvs: 1, laptops: 0, amount: 475, paid: true, active: true },
+          { name: "أبو حمود بكر", phones: 2, tvs: 0, laptops: 0, amount: 475, paid: true, active: true },
+          { name: "أبو أسامة علاء", phones: 2, tvs: 0, laptops: 0, amount: 475, paid: true, active: true },
+          { name: "إسماعيل", phones: 2, tvs: 0, laptops: 0, amount: 475, paid: true, active: true }
+        ]
+      };
+
+      const m09 = {
+        label: "أيلول (9) 2026",
+        speed: "6 ميغابت",
+        totalBill: 3570,
+        baseFee: 340,
+        weights: { phone: 1, tv: 1.5, laptop: 2 },
+        subscribers: [
+          { name: "أبو هادي", phones: 3, tvs: 1, laptops: 0, amount: 475, paid: true, active: true },
+          { name: "أحمد فرهود", phones: 2, tvs: 1, laptops: 0, amount: 475, paid: true, active: true },
+          { name: "حسن حمود", phones: 2, tvs: 1, laptops: 0, amount: 475, paid: true, active: true },
+          { name: "أبو حمود بكر", phones: 2, tvs: 0, laptops: 0, amount: 475, paid: true, active: true },
+          { name: "أبو أسامة علاء", phones: 2, tvs: 0, laptops: 0, amount: 475, paid: true, active: true },
+          { name: "محمد قوقس", phones: 2, tvs: 0, laptops: 1, amount: 360, paid: true, active: true },
+          { name: "د. شفيق", phones: 2, tvs: 0, laptops: 1, amount: 360, paid: true, active: true },
+          { name: "إسماعيل", phones: 2, tvs: 0, laptops: 0, amount: 475, paid: true, active: true }
+        ]
+      };
+
+      const make14Mbps = (label, allPaid) => ({
+        label,
+        speed: "14 ميغابت",
+        totalBill: 5400,
+        baseFee: 340,
+        weights: { phone: 1, tv: 1.5, laptop: 2 },
+        subscribers: [
+          { name: "أبو هادي", phones: 3, tvs: 1, laptops: 0, amount: 680, paid: allPaid, active: true },
+          { name: "أحمد فرهود", phones: 2, tvs: 1, laptops: 0, amount: 630, paid: allPaid, active: true },
+          { name: "حسن حمود", phones: 2, tvs: 1, laptops: 0, amount: 630, paid: allPaid, active: true },
+          { name: "أبو حسين", phones: 3, tvs: 0, laptops: 0, amount: 630, paid: allPaid, active: true },
+          { name: "أبو حمود بكر", phones: 2, tvs: 0, laptops: 0, amount: 500, paid: allPaid, active: true },
+          { name: "أبو أسامة علاء", phones: 2, tvs: 0, laptops: 0, amount: 500, paid: allPaid, active: true },
+          { name: "محمد قوقس", phones: 2, tvs: 0, laptops: 1, amount: 650, paid: allPaid, active: true },
+          { name: "د. شفيق", phones: 2, tvs: 0, laptops: 1, amount: 650, paid: allPaid, active: true },
+          { name: "إسماعيل", phones: 2, tvs: 0, laptops: 0, amount: 530, paid: true, active: true }
+        ]
+      });
+
+      return {
+        "2026-07": m07,
+        "2026-08": m08,
+        "2026-09": m09,
+        "2026-10": make14Mbps("تشرين الأول (10) 2026", true),
+        "2026-11": make14Mbps("تشرين الثاني (11) 2026", true),
+        "2026-12": make14Mbps("كانون الأول (12) 2026", false)
+      };
+    }
 
     const defaultArchive = {
       activeMonthId: "2026-12",
-      months: {
-        "2026-12": {
-          label: "كانون الأول (12) 2026",
-          speed: "14 ميغابت",
-          totalBill: 5400,
-          baseFee: 200,
-          weights: { phone: 1, tv: 2, laptop: 2 },
-          subscribers: baseSubscribers
-        }
-      }
+      months: buildHistoryMonths()
     };
 
     let archive = null;
-
-    // دالة مساعدة لتحديد إذا كان المشترك هو أنت (لاستثنائه من رسائل الجروب)
-    function isMe(name) {
-      return name.includes("إسماعيل") || name.includes("(أنت)");
-    }
+    let currentStmtText = "";
 
     function setSyncBadge(text, cls = "") {
       const el = document.getElementById("syncStatus");
@@ -328,10 +441,14 @@
       return parts.length ? parts.join(" + ") : "بدون أجهزة";
     }
 
+    function sortedMonthIds() {
+      return Object.keys(archive.months).sort();
+    }
+
     function getDebtDetails(subscriberName, excludeMonthId) {
       let totalDebt = 0;
       const unpaidMonths = [];
-      Object.keys(archive.months).forEach(mId => {
+      sortedMonthIds().forEach(mId => {
         if (mId === excludeMonthId) return;
         const m = archive.months[mId];
         const found = (m.subscribers || []).find(s => s.name === subscriberName && s.active !== false && !s.paid);
@@ -350,7 +467,7 @@
 
       const totalBill = Number(state.totalBill) || 0;
       const baseFee = Number(state.baseFee) || 0;
-      const w = state.weights || { phone: 1, tv: 2, laptop: 2 };
+      const w = state.weights || { phone: 1, tv: 1.5, laptop: 2 };
       const remainingToSplit = Math.max(0, totalBill - baseFee * activeSubs.length);
 
       let totalPoints = 0;
@@ -370,7 +487,7 @@
     function renderMonthSelect() {
       const select = document.getElementById("monthSelect");
       select.innerHTML = "";
-      Object.keys(archive.months).forEach(id => {
+      sortedMonthIds().forEach(id => {
         const opt = document.createElement("option");
         opt.value = id;
         opt.textContent = archive.months[id].label;
@@ -388,9 +505,9 @@
       document.getElementById("monthInput").value = state.label;
       document.getElementById("speedInput").value = state.speed;
       document.getElementById("totalBillInput").value = state.totalBill;
-      document.getElementById("baseFeeInput").value = state.baseFee ?? 200;
+      document.getElementById("baseFeeInput").value = state.baseFee ?? 340;
       document.getElementById("wPhoneInput").value = state.weights?.phone ?? 1;
-      document.getElementById("wTvInput").value = state.weights?.tv ?? 2;
+      document.getElementById("wTvInput").value = state.weights?.tv ?? 1.5;
       document.getElementById("wLaptopInput").value = state.weights?.laptop ?? 2;
 
       const tbody = document.getElementById("subscribersBody");
@@ -410,7 +527,6 @@
         }
         const totalDue = (isActive && !sub.paid ? (Number(sub.amount) || 0) : 0) + debt.totalDebt;
 
-        // صف الكمبيوتر
         const tr = document.createElement("tr");
         if (!isActive) tr.className = "inactive-row";
         tr.innerHTML = `
@@ -428,13 +544,13 @@
           <td><button class="status-btn ${sub.paid ? 'status-paid' : 'status-unpaid'}" data-action="paid" data-idx="${idx}" ${!isActive ? 'disabled' : ''}>${sub.paid ? '✔ دفع' : '⏳ لم يدفع'}</button></td>
           <td><button class="btn-outline" style="padding:4px 8px; font-size:0.76rem;" data-action="active" data-idx="${idx}">${isActive ? 'إلغاء' : 'تفعيل'}</button></td>
           <td style="white-space: nowrap;">
+            <button class="btn-stmt" data-action="stmt" data-idx="${idx}">كشف</button>
             ${isActive ? `<button class="btn-wa" style="padding:4px 8px; font-size:0.76rem;" data-action="wa" data-idx="${idx}">واتساب</button>` : ''}
             <button class="btn-del-row" data-action="del" data-idx="${idx}">✖</button>
           </td>
         `;
         tbody.appendChild(tr);
 
-        // صف الجوال المدمج (سطر واحد: الاسم + دفع؟ + واتساب)
         const mRow = document.createElement("div");
         mRow.className = "m-row" + (!isActive ? " inactive-row" : "");
         mRow.innerHTML = `
@@ -456,9 +572,10 @@
               <div><label>المبلغ</label><input data-field="amount" data-idx="${idx}" type="number" value="${sub.amount}" ${!isActive ? 'disabled' : ''} /></div>
             </div>
             ${debt.unpaidMonths.length ? `<div style="font-size:0.76rem; color:#d93025; margin-bottom:8px;">متراكم عن: ${debt.unpaidMonths.join('، ')}</div>` : ''}
-            <div style="display:flex; gap:8px; justify-content:space-between;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:space-between;">
+              <button class="btn-stmt" style="padding:5px 10px; font-size:0.78rem;" data-action="stmt" data-idx="${idx}">📄 كشف حساب</button>
               <button class="btn-outline" style="padding:5px 10px; font-size:0.78rem;" data-action="active" data-idx="${idx}">${isActive ? 'إلغاء الاشتراك' : 'تفعيل الاشتراك'}</button>
-              <button class="btn-danger-outline" style="padding:5px 10px; font-size:0.78rem;" data-action="del" data-idx="${idx}">حذف نهائي</button>
+              <button class="btn-danger-outline" style="padding:5px 10px; font-size:0.78rem;" data-action="del" data-idx="${idx}">حذف</button>
             </div>
           </div>
         `;
@@ -471,6 +588,42 @@
       document.getElementById("collectedDisplay").textContent = `${collected.toLocaleString()}`;
       document.getElementById("remainingDisplay").textContent = `${remaining.toLocaleString()}`;
       document.getElementById("totalDebtDisplay").textContent = `${totalPrevDebt.toLocaleString()}`;
+    }
+
+    function openStatement(subName) {
+      let totalAll = 0, paidAll = 0, dueAll = 0;
+      const rows = [];
+      const waLines = [];
+
+      sortedMonthIds().forEach(mId => {
+        const m = archive.months[mId];
+        const found = (m.subscribers || []).find(s => s.name === subName);
+        if (!found) return;
+        if (found.active === false) {
+          rows.push(`<div class="stmt-row"><span>${m.label}</span><span style="color:var(--muted)">ملغى</span></div>`);
+          return;
+        }
+        const amt = Number(found.amount) || 0;
+        totalAll += amt;
+        if (found.paid) {
+          paidAll += amt;
+          rows.push(`<div class="stmt-row"><span>${m.label}</span><span><strong>${amt.toLocaleString()}</strong> <span class="debt-pill debt-no">✔ دفع</span></span></div>`);
+          waLines.push(`✅ ${m.label}: ${amt.toLocaleString()} ليرة (مدفوع)`);
+        } else {
+          dueAll += amt;
+          rows.push(`<div class="stmt-row"><span>${m.label}</span><span><strong>${amt.toLocaleString()}</strong> <span class="debt-pill debt-yes">⏳ غير مدفوع</span></span></div>`);
+          waLines.push(`❌ ${m.label}: ${amt.toLocaleString()} ليرة (غير مدفوع)`);
+        }
+      });
+
+      document.getElementById("stmtTitle").textContent = `📄 كشف حساب: ${subName}`;
+      document.getElementById("stmtTotal").textContent = totalAll.toLocaleString();
+      document.getElementById("stmtPaid").textContent = paidAll.toLocaleString();
+      document.getElementById("stmtDue").textContent = dueAll.toLocaleString();
+      document.getElementById("stmtList").innerHTML = rows.length ? rows.join("") : `<div class="stmt-row"><span>لا توجد سجلات</span></div>`;
+
+      currentStmtText = `السلام عليكم ورحمة الله وبركاته\nأخي ${subName}، هذا كشف حساب اشتراك الإنترنت:\n\n${waLines.join("\n")}\n\nالإجمالي المدفوع: *${paidAll.toLocaleString()} ليرة*\n*المتبقي المطلوب: ${dueAll.toLocaleString()} ليرة*\nجزاك الله خيراً.`;
+      document.getElementById("stmtModal").classList.add("open");
     }
 
     function buildSingleMessage(sub) {
@@ -508,10 +661,12 @@
         sub.active = !(sub.active !== false);
         if (!sub.active) sub.paid = false;
         recalculateAll(true);
+      } else if (action === "stmt") {
+        openStatement(sub.name);
       } else if (action === "wa") {
         navigator.clipboard.writeText(buildSingleMessage(sub)).then(() => showToast(`تم نسخ رسالة ${sub.name}`));
       } else if (action === "del") {
-        if (confirm(`حذف "${sub.name}" نهائياً؟`)) {
+        if (confirm(`حذف "${sub.name}" نهائياً من هذا الشهر؟`)) {
           state.subscribers.splice(idx, 1);
           recalculateAll(true);
         }
@@ -538,16 +693,37 @@
     document.getElementById("mobileList").addEventListener("click", handleAction);
     document.getElementById("mobileList").addEventListener("change", handleFieldChange);
 
+    document.getElementById("btnCloseStmt").addEventListener("click", () => document.getElementById("stmtModal").classList.remove("open"));
+    document.getElementById("stmtModal").addEventListener("click", (e) => { if (e.target.id === "stmtModal") e.target.classList.remove("open"); });
+    document.getElementById("btnCopyStmt").addEventListener("click", () => navigator.clipboard.writeText(currentStmtText).then(() => showToast("تم نسخ كشف الحساب للواتساب!")));
+
+    document.getElementById("btnSeedHistory").addEventListener("click", () => {
+      if (!confirm("تحميل السجل التاريخي الكامل للأشهر 7 و8 و9 و10 و11 (بحالة مدفوع للجميع) وتحديث الأسماء؟ لن تتأثر حالات الدفع المسجلة لشهر 12.")) return;
+      const history = buildHistoryMonths();
+      ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11"].forEach(id => {
+        archive.months[id] = history[id];
+      });
+      if (archive.months["2026-12"]) {
+        archive.months["2026-12"].subscribers.forEach(s => {
+          if (s.name.includes("إسماعيل")) { s.name = "إسماعيل"; s.paid = true; }
+          if (s.name.includes("قوقس")) { s.name = "محمد قوقس"; }
+        });
+      }
+      saveArchive();
+      render();
+      showToast("تم تحميل السجل التاريخي (7 إلى 11) بنجاح!");
+    });
+
     document.getElementById("monthSelect").addEventListener("change", e => { archive.activeMonthId = e.target.value; saveArchive(); render(); });
     document.getElementById("btnNewMonth").addEventListener("click", () => {
       const name = prompt("اسم الشهر الجديد (مثلاً: كانون الثاني (1) 2027):");
       if (!name || !name.trim()) return;
-      const newId = "m-" + Date.now();
+      const newId = "z-" + Date.now();
       const prev = getCurrentMonth();
       archive.months[newId] = {
-        label: name.trim(), speed: prev.speed, totalBill: prev.totalBill, baseFee: prev.baseFee ?? 200,
-        weights: { ...(prev.weights || { phone: 1, tv: 2, laptop: 2 }) },
-        subscribers: prev.subscribers.map(s => ({ ...s, paid: false }))
+        label: name.trim(), speed: prev.speed, totalBill: prev.totalBill, baseFee: prev.baseFee ?? 340,
+        weights: { ...(prev.weights || { phone: 1, tv: 1.5, laptop: 2 }) },
+        subscribers: prev.subscribers.map(s => ({ ...s, paid: isMe(s.name) }))
       };
       archive.activeMonthId = newId;
       saveArchive(); render();
@@ -556,7 +732,7 @@
       if (Object.keys(archive.months).length <= 1) return alert("لا يمكن حذف الشهر الوحيد.");
       if (confirm(`حذف شهر "${getCurrentMonth().label}"؟`)) {
         delete archive.months[archive.activeMonthId];
-        archive.activeMonthId = Object.keys(archive.months)[0];
+        archive.activeMonthId = sortedMonthIds()[0];
         saveArchive(); render();
       }
     });
@@ -568,7 +744,7 @@
         name, phones: Number(document.getElementById("newSubPhones").value) || 0,
         tvs: Number(document.getElementById("newSubTvs").value) || 0,
         laptops: Number(document.getElementById("newSubLaptops").value) || 0,
-        amount: 0, paid: false, active: true
+        amount: 0, paid: isMe(name), active: true
       });
       nameEl.value = "";
       recalculateAll(true);
@@ -586,7 +762,7 @@
         return `- ${s.name} (${formatDevices(s)}): *${s.amount} ليرة*${debtNote}`;
       }).join("\n");
       const msg = `السلام عليكم ورحمة الله وبركاته\n\nتفاصيل اشتراك النت\n*عن شهر ${state.label}*\nالسرعة ${state.speed}\n\nالتكلفة الإجمالية للباقة هي ${Number(state.totalBill).toLocaleString()} ليرة موزعة على ${activeSubs.length} مشتركين\n\n${lines}\n\nنرجو من الإخوة الكرام التكرم بتسديد المبالغ`;
-      navigator.clipboard.writeText(msg).then(() => showToast("تم نسخ رسالة غير المسدّدين (بدون اسمك)!"));
+      navigator.clipboard.writeText(msg).then(() => showToast("تم نسخ رسالة غير المسدّدين!"));
     });
 
     document.getElementById("btnCopyAll").addEventListener("click", () => {
@@ -595,7 +771,7 @@
       const others = activeSubs.filter(s => !isMe(s.name));
       const lines = others.map(s => `- ${s.name} (${formatDevices(s)}): *${s.amount} ليرة*`).join("\n");
       const msg = `السلام عليكم ورحمة الله وبركاته\n\nتفاصيل اشتراك النت\n*عن شهر ${state.label}*\nالسرعة ${state.speed}\n\nالتكلفة الإجمالية للباقة هي ${Number(state.totalBill).toLocaleString()} ليرة موزعة على ${activeSubs.length} مشتركين\n\n${lines}\n\nنرجو من الإخوة الكرام التكرم بتسديد المبالغ`;
-      navigator.clipboard.writeText(msg).then(() => showToast("تم نسخ الرسالة الكاملة (بدون اسمك)!"));
+      navigator.clipboard.writeText(msg).then(() => showToast("تم نسخ الرسالة الكاملة!"));
     });
 
     document.getElementById("monthInput").addEventListener("change", e => { getCurrentMonth().label = e.target.value; saveArchive(); render(); });
