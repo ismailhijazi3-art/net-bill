@@ -26,6 +26,24 @@
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
     body { margin: 0; padding: 12px 12px 90px; background: var(--bg); color: var(--text); }
     .container { max-width: 1120px; margin: 0 auto; }
+
+    /* شاشة تسجيل الدخول */
+    .auth-screen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 2000;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .auth-box {
+      background: var(--card); width: 100%; max-width: 380px;
+      border-radius: 16px; padding: 24px 20px; border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(26,115,232,0.12); text-align: center;
+    }
+    .auth-box h2 { margin: 0 0 6px; color: var(--primary); font-size: 1.25rem; }
+    .auth-box p { margin: 0 0 18px; color: var(--muted); font-size: 0.86rem; }
+    .auth-error {
+      background: var(--danger-bg); color: var(--danger); font-size: 0.82rem;
+      padding: 8px 10px; border-radius: 8px; margin-bottom: 12px; display: none;
+    }
+
     header {
       background: var(--primary); color: #fff; padding: 14px 16px; border-radius: 14px;
       margin-bottom: 12px; box-shadow: 0 4px 12px rgba(26,115,232,0.2);
@@ -74,21 +92,16 @@
     .val-primary { color: var(--primary); }
     .val-warn { color: var(--warn); }
 
-    /* شريط الفلترة السريع */
-    .filter-bar {
-      display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap;
-    }
+    .filter-bar { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
     .filter-btn {
       background: #fff; color: var(--muted); border: 1px solid var(--border);
       padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 600;
     }
-    .filter-btn.active {
-      background: var(--primary); color: #fff; border-color: var(--primary);
-    }
+    .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .field { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 95px; margin-bottom: 8px; }
+    .field { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 95px; margin-bottom: 10px; text-align: right; }
     .field label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
-    .field input { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; width: 100%; }
+    .field input { padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem; width: 100%; }
 
     button {
       cursor: pointer; border: none; border-radius: 8px; padding: 7px 12px;
@@ -111,13 +124,17 @@
       background: var(--card); border-radius: 12px; border: 1px solid var(--border);
       overflow-x: auto;
     }
-    table { width: 100%; border-collapse: collapse; min-width: 920px; }
+    table { width: 100%; border-collapse: collapse; min-width: 960px; }
     th, td { padding: 9px 6px; text-align: center; border-bottom: 1px solid #eee; font-size: 0.86rem; }
     th { background: #f8f9fa; color: var(--muted); font-weight: 600; }
     td.name-col, th.name-col { text-align: right; padding-right: 12px; }
     tr.inactive-row { opacity: 0.5; background: #fafafa; }
     .mini-input { width: 46px; padding: 4px; border: 1px solid var(--border); border-radius: 6px; text-align: center; font-weight: 600; }
     .amount-input { width: 72px; padding: 4px; border: 1px solid var(--border); border-radius: 6px; font-weight: bold; text-align: center; color: var(--primary); }
+    .date-mini {
+      display: block; margin: 4px auto 0; padding: 2px 4px; font-size: 0.72rem;
+      border: 1px solid var(--border); border-radius: 6px; color: var(--muted); max-width: 112px;
+    }
     .debt-pill { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; }
     .debt-yes { background: var(--danger-bg); color: var(--danger); }
     .debt-no { background: var(--success-bg); color: var(--success); }
@@ -133,38 +150,33 @@
       margin-bottom: 7px; overflow: hidden;
     }
     .m-row.inactive-row { opacity: 0.55; background: #fafafa; }
-    .m-main {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; padding: 10px 12px;
-    }
+    .m-main { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; }
     .m-info { flex: 1; min-width: 0; cursor: pointer; }
     .m-name { font-weight: 700; font-size: 0.96rem; color: var(--text); }
     .m-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
     .m-debt { color: var(--danger); font-weight: 600; }
+    .m-paid-date { color: var(--success); font-weight: 600; }
     .m-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .m-details {
-      display: none; padding: 10px 12px; background: #f8f9fa;
-      border-top: 1px dashed var(--border);
-    }
+    .m-details { display: none; padding: 10px 12px; background: #f8f9fa; border-top: 1px dashed var(--border); }
     .m-row.open .m-details { display: block; }
     .m-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
     .m-grid label { font-size: 0.72rem; color: var(--muted); display: block; text-align: center; margin-bottom: 2px; }
     .m-grid input { width: 100%; padding: 5px; border: 1px solid var(--border); border-radius: 6px; text-align: center; font-weight: 600; }
+    .m-date-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #fff; border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 10px; margin-bottom: 8px; font-size: 0.8rem; color: var(--muted);
+    }
+    .m-date-row input { border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font-size: 0.82rem; }
 
     /* الزر العائم (FAB) */
-    .fab-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.3);
-      display: none; z-index: 900;
-    }
+    .fab-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.3); display: none; z-index: 900; }
     .fab-backdrop.open { display: block; }
     .fab-container {
       position: fixed; bottom: 20px; left: 18px; z-index: 950;
       display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
     }
-    .fab-menu {
-      display: none; flex-direction: column; align-items: flex-start; gap: 8px;
-      margin-bottom: 4px;
-    }
+    .fab-menu { display: none; flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
     .fab-container.open .fab-menu { display: flex; }
     .fab-item {
       background: #fff; color: var(--text); border: 1px solid var(--border);
@@ -173,6 +185,7 @@
       white-space: nowrap;
     }
     .fab-item:hover { background: #f1f3f4; }
+    .fab-item.logout { color: var(--danger); border-color: #f28b82; }
     .fab-main {
       width: 56px; height: 56px; border-radius: 50%; background: var(--primary); color: #fff;
       font-size: 1.6rem; display: flex; align-items: center; justify-content: center;
@@ -180,7 +193,7 @@
     }
     .fab-container.open .fab-main { transform: rotate(45deg); background: #202124; }
 
-    /* النوافذ المنبثقة (Modals) */
+    /* النوافذ المنبثقة */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.45);
       display: none; align-items: center; justify-content: center;
@@ -197,20 +210,12 @@
       border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px;
     }
     .modal-head h3 { margin: 0; font-size: 1.05rem; color: var(--primary); }
-    .stmt-summary {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
-    }
-    .stmt-stat {
-      background: #f8f9fa; border: 1px solid var(--border); border-radius: 8px;
-      padding: 8px 6px; text-align: center;
-    }
+    .stmt-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stmt-stat { background: #f8f9fa; border: 1px solid var(--border); border-radius: 8px; padding: 8px 6px; text-align: center; }
     .stmt-stat small { display: block; font-size: 0.72rem; color: var(--muted); }
     .stmt-stat strong { font-size: 0.95rem; }
     .stmt-list { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 12px; }
-    .stmt-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 9px 10px; border-bottom: 1px solid #eee; font-size: 0.86rem;
-    }
+    .stmt-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 10px; border-bottom: 1px solid #eee; font-size: 0.86rem; }
     .stmt-row:last-child { border-bottom: none; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -219,7 +224,7 @@
     .toast {
       position: fixed; bottom: 24px; right: 16px;
       background: #323232; color: #fff; padding: 10px 16px; border-radius: 8px;
-      font-size: 0.85rem; display: none; z-index: 1200; max-width: 75vw;
+      font-size: 0.85rem; display: none; z-index: 2200; max-width: 75vw;
       box-shadow: 0 4px 12px rgba(0,0,0,0.25);
     }
 
@@ -231,7 +236,25 @@
   </style>
 </head>
 <body>
-  <div class="container">
+  <!-- شاشة تسجيل الدخول -->
+  <div class="auth-screen" id="authScreen">
+    <form class="auth-box" id="loginForm">
+      <h2>🔒 تسجيل الدخول</h2>
+      <p>إدارة اشتراك الإنترنت - البناية</p>
+      <div class="auth-error" id="authError"></div>
+      <div class="field">
+        <label for="loginEmail">البريد الإلكتروني</label>
+        <input type="email" id="loginEmail" required placeholder="name@example.com" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label for="loginPassword">كلمة المرور</label>
+        <input type="password" id="loginPassword" required placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%; padding:10px; font-size:0.95rem;" id="btnLogin">دخول</button>
+    </form>
+  </div>
+
+  <div class="container" id="appContainer" style="display:none;">
     <header>
       <div>
         <h1>📡 اشتراك الإنترنت - البناية</h1>
@@ -274,17 +297,14 @@
       </div>
     </div>
 
-    <!-- أزرار الفلترة السريعة -->
     <div class="filter-bar">
       <button class="filter-btn active" data-filter="all">الكل</button>
       <button class="filter-btn" data-filter="unpaid">⏳ لم يدفع</button>
       <button class="filter-btn" data-filter="paid">✔ دفع</button>
     </div>
 
-    <!-- عرض الجوال -->
     <div class="mobile-list" id="mobileList"></div>
 
-    <!-- عرض الكمبيوتر -->
     <div class="table-wrap">
       <table>
         <thead>
@@ -297,7 +317,7 @@
             <th>حصة الشهر</th>
             <th>المتراكم سابقاً</th>
             <th>الإجمالي المطلوب</th>
-            <th>الدفع</th>
+            <th>الدفع والتاريخ</th>
             <th>الاشتراك</th>
             <th>إجراء</th>
           </tr>
@@ -307,10 +327,11 @@
     </div>
   </div>
 
-  <!-- خلفية والقائمة العائمة (FAB) -->
+  <!-- القائمة العائمة (FAB) -->
   <div class="fab-backdrop" id="fabBackdrop"></div>
-  <div class="fab-container" id="fabContainer">
+  <div class="fab-container" id="fabContainer" style="display:none;">
     <div class="fab-menu">
+      <button class="fab-item logout" id="fabLogout">🚪 تسجيل الخروج</button>
       <button class="fab-item" id="fabBackup">💾 النسخ الاحتياطي</button>
       <button class="fab-item" id="fabSettings">⚙️ إعدادات الشهر</button>
       <button class="fab-item" id="fabDebts">📋 كشف الديون</button>
@@ -398,6 +419,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -410,16 +432,33 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
     const docRef = doc(db, "buildingNet", "archive");
-
-    function isMe(name) {
-      return name.trim() === "إسماعيل" || name.includes("إسماعيل");
-    }
 
     let archive = null;
     let currentStmtText = "";
     let currentFilter = "all";
+    let unsubscribeSnapshot = null;
+
+    function isMe(name) { return name.trim() === "إسماعيل" || name.includes("إسماعيل"); }
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function formatShortDate(iso) {
+      if (!iso || typeof iso !== "string") return "";
+      const p = iso.split("-");
+      return p.length === 3 ? `${p[2]}/${p[1]}` : iso;
+    }
+
+    function formatFullDate(iso) {
+      if (!iso || typeof iso !== "string") return "";
+      const p = iso.split("-");
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+    }
 
     function setSyncBadge(text, cls = "") {
       const el = document.getElementById("syncStatus");
@@ -444,6 +483,7 @@
     }
 
     async function saveArchive() {
+      if (!auth.currentUser) return;
       setSyncBadge("⏳ جاري الحفظ...", "sync-saving");
       try {
         await setDoc(docRef, archive);
@@ -451,7 +491,7 @@
       } catch (err) {
         console.error(err);
         setSyncBadge("✖ خطأ في الحفظ", "");
-        alert("تعذر الحفظ في السحابة، تأكد من الإنترنت أو قواعد Firestore.");
+        alert("تعذر الحفظ في السحابة، تأكد من الإنترنت أو صلاحية الإيميل في قواعد Firestore.");
       }
     }
 
@@ -466,9 +506,7 @@
       return parts.length ? parts.join(" + ") : "بدون أجهزة";
     }
 
-    function sortedMonthIds() {
-      return Object.keys(archive.months).sort();
-    }
+    function sortedMonthIds() { return Object.keys(archive.months).sort(); }
 
     function getDebtDetails(subscriberName, excludeMonthId = null) {
       let totalDebt = 0;
@@ -568,11 +606,11 @@
           if (sub.paid) { collected += Number(sub.amount) || 0; paidCount++; }
         }
 
-        // تطبيق الفلتر السريع للعرض فقط
         if (currentFilter === "paid" && (!isActive || !sub.paid)) return;
         if (currentFilter === "unpaid" && (!isActive || sub.paid)) return;
 
         const totalDue = (isActive && !sub.paid ? (Number(sub.amount) || 0) : 0) + debt.totalDebt;
+        const paidDateVal = sub.paid && sub.paidDate ? sub.paidDate : "";
 
         const tr = document.createElement("tr");
         if (!isActive) tr.className = "inactive-row";
@@ -588,7 +626,10 @@
             ${debt.unpaidMonths.length ? `<span class="debt-months">${debt.unpaidMonths.join('، ')}</span>` : ''}
           </td>
           <td><strong>${totalDue.toLocaleString()} ليرة</strong></td>
-          <td><button class="status-btn ${sub.paid ? 'status-paid' : 'status-unpaid'}" data-action="paid" data-idx="${idx}" ${editDisabled ? 'disabled' : ''}>${sub.paid ? '✔ دفع' : '⏳ لم يدفع'}</button></td>
+          <td>
+            <button class="status-btn ${sub.paid ? 'status-paid' : 'status-unpaid'}" data-action="paid" data-idx="${idx}" ${editDisabled ? 'disabled' : ''}>${sub.paid ? '✔ دفع' : '⏳ لم يدفع'}</button>
+            ${sub.paid ? `<input class="date-mini" type="date" data-field="paidDate" data-idx="${idx}" value="${paidDateVal}" ${editDisabled ? 'disabled' : ''} title="تاريخ الدفع" />` : ''}
+          </td>
           <td><button class="btn-outline" style="padding:4px 8px; font-size:0.76rem;" data-action="active" data-idx="${idx}" ${locked ? 'disabled' : ''}>${isActive ? 'إلغاء' : 'تفعيل'}</button></td>
           <td style="white-space: nowrap;">
             <button class="btn-stmt" data-action="stmt" data-idx="${idx}">كشف</button>
@@ -604,7 +645,7 @@
           <div class="m-main">
             <div class="m-info" data-toggle="true">
               <div class="m-name">${sub.name}</div>
-              <div class="m-sub">${isActive ? `${Number(sub.amount).toLocaleString()} ليرة${debt.totalDebt > 0 ? ` • <span class="m-debt">متراكم ${debt.totalDebt.toLocaleString()}</span>` : ''}` : 'اشتراك ملغى'}</div>
+              <div class="m-sub">${isActive ? `${Number(sub.amount).toLocaleString()} ليرة${sub.paid && paidDateVal ? ` • <span class="m-paid-date">دفع ${formatFullDate(paidDateVal)}</span>` : ''}${debt.totalDebt > 0 ? ` • <span class="m-debt">متراكم ${debt.totalDebt.toLocaleString()}</span>` : ''}` : 'اشتراك ملغى'}</div>
             </div>
             <div class="m-actions">
               <button class="status-btn ${sub.paid ? 'status-paid' : 'status-unpaid'}" data-action="paid" data-idx="${idx}" ${editDisabled ? 'disabled' : ''}>${sub.paid ? '✔ دفع' : '⏳ لم يدفع'}</button>
@@ -618,6 +659,12 @@
               <div><label>لابتوب</label><input data-field="laptops" data-idx="${idx}" type="number" min="0" value="${sub.laptops || 0}" ${editDisabled ? 'disabled' : ''} /></div>
               <div><label>المبلغ</label><input data-field="amount" data-idx="${idx}" type="number" value="${sub.amount}" ${editDisabled ? 'disabled' : ''} /></div>
             </div>
+            ${sub.paid ? `
+              <div class="m-date-row">
+                <span>📅 تاريخ الدفع:</span>
+                <input type="date" data-field="paidDate" data-idx="${idx}" value="${paidDateVal}" ${editDisabled ? 'disabled' : ''} />
+              </div>
+            ` : ''}
             ${debt.unpaidMonths.length ? `<div style="font-size:0.76rem; color:#d93025; margin-bottom:8px;">متراكم عن: ${debt.unpaidMonths.join('، ')}</div>` : ''}
             <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:space-between;">
               <button class="btn-stmt" style="padding:5px 10px; font-size:0.78rem;" data-action="stmt" data-idx="${idx}">📄 كشف حساب</button>
@@ -640,8 +687,7 @@
 
     function openStatement(subName) {
       let totalAll = 0, paidAll = 0, dueAll = 0;
-      const rows = [];
-      const waLines = [];
+      const rows = [], waLines = [];
 
       sortedMonthIds().forEach(mId => {
         const m = archive.months[mId];
@@ -655,8 +701,9 @@
         totalAll += amt;
         if (found.paid) {
           paidAll += amt;
-          rows.push(`<div class="stmt-row"><span>${m.label}</span><span><strong>${amt.toLocaleString()}</strong> <span class="debt-pill debt-no">✔ دفع</span></span></div>`);
-          waLines.push(`✅ ${m.label}: ${amt.toLocaleString()} ليرة (مدفوع)`);
+          const dateTxt = found.paidDate ? ` (${formatShortDate(found.paidDate)})` : "";
+          rows.push(`<div class="stmt-row"><span>${m.label}</span><span><strong>${amt.toLocaleString()}</strong> <span class="debt-pill debt-no">✔ دفع${dateTxt}</span></span></div>`);
+          waLines.push(`✅ ${m.label}: ${amt.toLocaleString()} ليرة (مدفوع${dateTxt})`);
         } else {
           dueAll += amt;
           rows.push(`<div class="stmt-row"><span>${m.label}</span><span><strong>${amt.toLocaleString()}</strong> <span class="debt-pill debt-yes">⏳ غير مدفوع</span></span></div>`);
@@ -689,10 +736,7 @@
 
     function handleAction(e) {
       const toggle = e.target.closest("[data-toggle='true']");
-      if (toggle) {
-        toggle.closest(".m-row").classList.toggle("open");
-        return;
-      }
+      if (toggle) { toggle.closest(".m-row").classList.toggle("open"); return; }
       const btn = e.target.closest("button");
       if (!btn) return;
       const idx = Number(btn.dataset.idx);
@@ -710,11 +754,13 @@
 
       if (action === "paid") {
         sub.paid = !sub.paid;
+        sub.paidDate = sub.paid ? todayISO() : "";
         saveArchive();
         render();
+        if (sub.paid) showToast(`تم تسجيل دفع ${sub.name} بتاريخ ${formatFullDate(sub.paidDate)}`);
       } else if (action === "active") {
         sub.active = !(sub.active !== false);
-        if (!sub.active) sub.paid = false;
+        if (!sub.active) { sub.paid = false; sub.paidDate = ""; }
         recalculateAll(true);
       } else if (action === "del") {
         if (confirm(`حذف "${sub.name}" نهائياً من هذا الشهر؟`)) {
@@ -730,7 +776,13 @@
       const field = e.target.dataset.field;
       if (isNaN(idx) || !field) return;
       const sub = getCurrentMonth().subscribers[idx];
-      if (field === "amount") {
+
+      if (field === "paidDate") {
+        sub.paidDate = e.target.value || "";
+        saveArchive();
+        render();
+        showToast("تم تحديث تاريخ الدفع ✔");
+      } else if (field === "amount") {
         sub.amount = Number(e.target.value) || 0;
         saveArchive();
         render();
@@ -740,12 +792,68 @@
       }
     }
 
+    // أحداث تسجيل الدخول والخروج
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const errBox = document.getElementById("authError");
+      const btn = document.getElementById("btnLogin");
+      errBox.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "جاري التحقق...";
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (err) {
+        errBox.textContent = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+        errBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "دخول";
+      }
+    });
+
+    document.getElementById("fabLogout").addEventListener("click", async () => {
+      toggleFab(false);
+      if (confirm("هل تريد تسجيل الخروج؟")) {
+        await signOut(auth);
+      }
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      const authScreen = document.getElementById("authScreen");
+      const appContainer = document.getElementById("appContainer");
+      const fabContainer = document.getElementById("fabContainer");
+
+      if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
+
+      if (user) {
+        authScreen.style.display = "none";
+        appContainer.style.display = "block";
+        fabContainer.style.display = "flex";
+        setSyncBadge("⏳ جاري الاتصال...");
+        unsubscribeSnapshot = onSnapshot(docRef, (snap) => {
+          if (snap.exists()) {
+            archive = snap.data();
+            setSyncBadge("✔ متصل ومزامَن", "sync-ok");
+            render();
+          } else {
+            setSyncBadge("✖ لا توجد بيانات", "");
+          }
+        }, () => setSyncBadge("✖ تعذر القراءة (تحقق من الإيميل)", ""));
+      } else {
+        archive = null;
+        authScreen.style.display = "flex";
+        appContainer.style.display = "none";
+        fabContainer.style.display = "none";
+      }
+    });
+
     document.getElementById("subscribersBody").addEventListener("click", handleAction);
     document.getElementById("subscribersBody").addEventListener("change", handleFieldChange);
     document.getElementById("mobileList").addEventListener("click", handleAction);
     document.getElementById("mobileList").addEventListener("change", handleFieldChange);
 
-    // أزرار الفلترة
     document.querySelectorAll(".filter-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
@@ -755,7 +863,6 @@
       });
     });
 
-    // إغلاق النوافذ المنبثقة
     document.querySelectorAll("[data-close]").forEach(btn => {
       btn.addEventListener("click", () => document.getElementById(btn.dataset.close).classList.remove("open"));
     });
@@ -767,7 +874,6 @@
       navigator.clipboard.writeText(currentStmtText).then(() => showToast("تم نسخ كشف الحساب للواتساب!"));
     });
 
-    // الزر العائم (FAB)
     document.getElementById("fabToggle").addEventListener("click", () => toggleFab());
     document.getElementById("fabBackdrop").addEventListener("click", () => toggleFab(false));
 
@@ -787,7 +893,6 @@
       document.getElementById("backupModal").classList.add("open");
     });
 
-    // غير المسددين (الشهر الحالي فقط)
     document.getElementById("fabUnpaidMonth").addEventListener("click", () => {
       toggleFab(false);
       const state = getCurrentMonth();
@@ -800,7 +905,6 @@
       navigator.clipboard.writeText(msg).then(() => showToast("تم نسخ رسالة غير المسددين للشهر!"));
     });
 
-    // كشف الديون (تراكمي لجميع الأشهر — غير المسددين فقط)
     document.getElementById("fabDebts").addEventListener("click", () => {
       toggleFab(false);
       const allNames = new Set();
@@ -825,14 +929,13 @@
       navigator.clipboard.writeText(msg).then(() => showToast("تم نسخ كشف الديون!"));
     });
 
-    // التصدير والاستيراد JSON
     document.getElementById("btnExportJson").addEventListener("click", () => {
       if (!archive) return;
       const blob = new Blob([JSON.stringify(archive, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `net-bill-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `net-bill-backup-${todayISO()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast("تم تنزيل النسخة الاحتياطية ✔");
@@ -879,12 +982,10 @@
       render();
     });
 
-    // منطق التنقل الذكي لزر "شهر جديد" + اقتراح الاسم + القفل التلقائي
     document.getElementById("btnNewMonth").addEventListener("click", () => {
       const ids = sortedMonthIds();
       const currentIdx = ids.indexOf(archive.activeMonthId);
 
-      // إذا كنت تتصفح شهراً قديماً: ينقلك للشهر التالي بدلاً من الإنشاء
       if (currentIdx !== -1 && currentIdx < ids.length - 1) {
         archive.activeMonthId = ids[currentIdx + 1];
         saveArchive();
@@ -920,7 +1021,10 @@
         baseFee: prev.baseFee ?? 340,
         locked: false,
         weights: { ...(prev.weights || { phone: 1, tv: 1.5, laptop: 2 }) },
-        subscribers: prev.subscribers.map(s => ({ ...s, paid: isMe(s.name) }))
+        subscribers: prev.subscribers.map(s => {
+          const me = isMe(s.name);
+          return { ...s, paid: me, paidDate: me ? todayISO() : "" };
+        })
       };
       archive.activeMonthId = newId;
       saveArchive();
@@ -933,13 +1037,15 @@
       const nameEl = document.getElementById("newSubName");
       const name = nameEl.value.trim();
       if (!name) return alert("يرجى كتابة الاسم.");
+      const me = isMe(name);
       getCurrentMonth().subscribers.push({
         name,
         phones: Number(document.getElementById("newSubPhones").value) || 0,
         tvs: Number(document.getElementById("newSubTvs").value) || 0,
         laptops: Number(document.getElementById("newSubLaptops").value) || 0,
         amount: 0,
-        paid: isMe(name),
+        paid: me,
+        paidDate: me ? todayISO() : "",
         active: true
       });
       nameEl.value = "";
@@ -957,16 +1063,6 @@
     document.getElementById("wPhoneInput").addEventListener("change", e => { if (isCurrentLocked()) return; getCurrentMonth().weights.phone = Number(e.target.value) || 0; recalculateAll(true); });
     document.getElementById("wTvInput").addEventListener("change", e => { if (isCurrentLocked()) return; getCurrentMonth().weights.tv = Number(e.target.value) || 0; recalculateAll(true); });
     document.getElementById("wLaptopInput").addEventListener("change", e => { if (isCurrentLocked()) return; getCurrentMonth().weights.laptop = Number(e.target.value) || 0; recalculateAll(true); });
-
-    onSnapshot(docRef, (snap) => {
-      if (snap.exists()) {
-        archive = snap.data();
-        setSyncBadge("✔ متصل ومزامَن", "sync-ok");
-        render();
-      } else {
-        setSyncBadge("✖ لا توجد بيانات", "");
-      }
-    }, () => setSyncBadge("✖ تعذر الاتصال", ""));
   </script>
 </body>
 </html>
