@@ -24,7 +24,7 @@
       --border: #dadce0;
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
-    body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); }
+    body { margin: 0; padding: 12px 12px 90px; background: var(--bg); color: var(--text); }
     .container { max-width: 1120px; margin: 0 auto; }
     header {
       background: var(--primary); color: #fff; padding: 14px 16px; border-radius: 14px;
@@ -74,15 +74,22 @@
     .val-primary { color: var(--primary); }
     .val-warn { color: var(--warn); }
 
-    .section-title {
-      font-size: 0.92rem; font-weight: 700; color: var(--primary);
-      margin: 0 0 8px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+    /* شريط الفلترة السريع */
+    .filter-bar {
+      display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap;
     }
-    .field { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 95px; }
-    .field label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
-    .field input { padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.88rem; }
+    .filter-btn {
+      background: #fff; color: var(--muted); border: 1px solid var(--border);
+      padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 600;
+    }
+    .filter-btn.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
 
-    .actions-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .field { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 95px; margin-bottom: 8px; }
+    .field label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .field input { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; width: 100%; }
+
     button {
       cursor: pointer; border: none; border-radius: 8px; padding: 7px 12px;
       font-size: 0.84rem; font-weight: 600; transition: 0.2s;
@@ -144,12 +151,36 @@
     .m-grid label { font-size: 0.72rem; color: var(--muted); display: block; text-align: center; margin-bottom: 2px; }
     .m-grid input { width: 100%; padding: 5px; border: 1px solid var(--border); border-radius: 6px; text-align: center; font-weight: 600; }
 
-    details.settings-box > summary {
-      cursor: pointer; font-weight: 700; color: var(--primary); font-size: 0.92rem; list-style: none;
+    /* الزر العائم (FAB) */
+    .fab-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.3);
+      display: none; z-index: 900;
     }
-    details.settings-box[open] > summary { margin-bottom: 10px; }
+    .fab-backdrop.open { display: block; }
+    .fab-container {
+      position: fixed; bottom: 20px; left: 18px; z-index: 950;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+    }
+    .fab-menu {
+      display: none; flex-direction: column; align-items: flex-start; gap: 8px;
+      margin-bottom: 4px;
+    }
+    .fab-container.open .fab-menu { display: flex; }
+    .fab-item {
+      background: #fff; color: var(--text); border: 1px solid var(--border);
+      padding: 10px 14px; border-radius: 24px; font-size: 0.86rem; font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 8px;
+      white-space: nowrap;
+    }
+    .fab-item:hover { background: #f1f3f4; }
+    .fab-main {
+      width: 56px; height: 56px; border-radius: 50%; background: var(--primary); color: #fff;
+      font-size: 1.6rem; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 16px rgba(26,115,232,0.4); padding: 0; transition: transform 0.2s;
+    }
+    .fab-container.open .fab-main { transform: rotate(45deg); background: #202124; }
 
-    /* نافذة كشف الحساب */
+    /* النوافذ المنبثقة (Modals) */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.45);
       display: none; align-items: center; justify-content: center;
@@ -182,10 +213,14 @@
     }
     .stmt-row:last-child { border-bottom: none; }
 
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
     .toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: #323232; color: #fff; padding: 9px 18px; border-radius: 8px;
-      font-size: 0.88rem; display: none; z-index: 999;
+      position: fixed; bottom: 24px; right: 16px;
+      background: #323232; color: #fff; padding: 10px 16px; border-radius: 8px;
+      font-size: 0.85rem; display: none; z-index: 1200; max-width: 75vw;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
     }
 
     @media (max-width: 768px) {
@@ -210,7 +245,6 @@
       <select id="monthSelect"></select>
       <button class="btn-lock-off" id="btnToggleLock" title="قفل أو فتح الشهر للتعديل">🔓 مفتوح</button>
       <button class="btn-primary" id="btnNewMonth">➕ شهر جديد</button>
-      <button class="btn-danger-outline" id="btnDeleteMonth">🗑️ حذف</button>
     </div>
 
     <div class="lock-banner" id="lockBanner">
@@ -240,9 +274,11 @@
       </div>
     </div>
 
-    <div class="actions-bar">
-      <button class="btn-wa" id="btnCopyUnpaid">📋 رسالة غير المسدّدين + المتراكم</button>
-      <button class="btn-outline" id="btnCopyAll">📄 رسالة الكل</button>
+    <!-- أزرار الفلترة السريعة -->
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="all">الكل</button>
+      <button class="filter-btn" data-filter="unpaid">⏳ لم يدفع</button>
+      <button class="filter-btn" data-filter="paid">✔ دفع</button>
     </div>
 
     <!-- عرض الجوال -->
@@ -269,42 +305,27 @@
         <tbody id="subscribersBody"></tbody>
       </table>
     </div>
-
-    <!-- الإعدادات والإضافة -->
-    <div class="card">
-      <details class="settings-box">
-        <summary>➕ إضافة مشترك جديد / ⚙️ إعدادات الشهر</summary>
-        <div class="section-title" style="margin-top:8px;">
-          <span>إعدادات المعادلة</span>
-          <button class="btn-warn" id="btnRecalc">🔄 إعادة توزيع الفاتورة</button>
-        </div>
-        <div class="row-flex" style="margin-bottom:12px;">
-          <div class="field"><label>اسم الشهر</label><input type="text" id="monthInput" /></div>
-          <div class="field"><label>السرعة</label><input type="text" id="speedInput" /></div>
-          <div class="field"><label>الفاتورة</label><input type="number" id="totalBillInput" /></div>
-          <div class="field"><label>رسم ثابت</label><input type="number" id="baseFeeInput" step="10" /></div>
-          <div class="field" style="max-width:70px;"><label>جوال</label><input type="number" id="wPhoneInput" step="0.5" /></div>
-          <div class="field" style="max-width:70px;"><label>شاشة</label><input type="number" id="wTvInput" step="0.5" /></div>
-          <div class="field" style="max-width:70px;"><label>لابتوب</label><input type="number" id="wLaptopInput" step="0.5" /></div>
-        </div>
-        <div class="section-title"><span>إضافة مشترك جديد</span></div>
-        <div class="row-flex">
-          <div class="field"><label>الاسم</label><input type="text" id="newSubName" placeholder="مثلاً: أبو علي" /></div>
-          <div class="field" style="max-width:70px;"><label>جوالات</label><input type="number" id="newSubPhones" value="2" min="0" /></div>
-          <div class="field" style="max-width:70px;"><label>شاشات</label><input type="number" id="newSubTvs" value="0" min="0" /></div>
-          <div class="field" style="max-width:70px;"><label>لابتوب</label><input type="number" id="newSubLaptops" value="0" min="0" /></div>
-          <button class="btn-primary" id="btnAddSub">إضافة</button>
-        </div>
-      </details>
-    </div>
   </div>
 
-  <!-- نافذة كشف الحساب -->
+  <!-- خلفية والقائمة العائمة (FAB) -->
+  <div class="fab-backdrop" id="fabBackdrop"></div>
+  <div class="fab-container" id="fabContainer">
+    <div class="fab-menu">
+      <button class="fab-item" id="fabBackup">💾 النسخ الاحتياطي</button>
+      <button class="fab-item" id="fabSettings">⚙️ إعدادات الشهر</button>
+      <button class="fab-item" id="fabDebts">📋 كشف الديون</button>
+      <button class="fab-item" id="fabUnpaidMonth">⏳ غير المسددين (الشهر)</button>
+      <button class="fab-item" id="fabAddSub">👤 إضافة مشترك</button>
+    </div>
+    <button class="fab-main" id="fabToggle" title="القائمة">＋</button>
+  </div>
+
+  <!-- نافذة كشف الحساب الفردي -->
   <div class="modal-backdrop" id="stmtModal">
     <div class="modal-box">
       <div class="modal-head">
         <h3 id="stmtTitle">📄 كشف حساب</h3>
-        <button class="btn-del-row" id="btnCloseStmt">✖</button>
+        <button class="btn-del-row" data-close="stmtModal">✖</button>
       </div>
       <div class="stmt-summary">
         <div class="stmt-stat"><small>الإجمالي</small><strong id="stmtTotal">0</strong></div>
@@ -313,6 +334,63 @@
       </div>
       <div class="stmt-list" id="stmtList"></div>
       <button class="btn-wa" style="width:100%;" id="btnCopyStmt">📋 نسخ كشف الحساب للواتساب</button>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة مشترك -->
+  <div class="modal-backdrop" id="addSubModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>👤 إضافة مشترك جديد</h3>
+        <button class="btn-del-row" data-close="addSubModal">✖</button>
+      </div>
+      <div class="field"><label>اسم المشترك</label><input type="text" id="newSubName" placeholder="مثلاً: أبو علي" /></div>
+      <div class="grid-3">
+        <div class="field"><label>جوالات</label><input type="number" id="newSubPhones" value="2" min="0" /></div>
+        <div class="field"><label>شاشات</label><input type="number" id="newSubTvs" value="0" min="0" /></div>
+        <div class="field"><label>لابتوب</label><input type="number" id="newSubLaptops" value="0" min="0" /></div>
+      </div>
+      <button class="btn-primary" style="width:100%; margin-top:8px;" id="btnAddSub">إضافة وحساب الحصص</button>
+    </div>
+  </div>
+
+  <!-- نافذة إعدادات الشهر -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>⚙️ إعدادات الشهر والمعادلة</h3>
+        <button class="btn-del-row" data-close="settingsModal">✖</button>
+      </div>
+      <div class="field"><label>اسم الشهر</label><input type="text" id="monthInput" /></div>
+      <div class="grid-2">
+        <div class="field"><label>السرعة</label><input type="text" id="speedInput" /></div>
+        <div class="field"><label>إجمالي الفاتورة</label><input type="number" id="totalBillInput" /></div>
+      </div>
+      <div class="field"><label>الرسم الثابت</label><input type="number" id="baseFeeInput" step="10" /></div>
+      <div class="grid-3">
+        <div class="field"><label>وزن الجوال</label><input type="number" id="wPhoneInput" step="0.5" /></div>
+        <div class="field"><label>وزن الشاشة</label><input type="number" id="wTvInput" step="0.5" /></div>
+        <div class="field"><label>وزن اللابتوب</label><input type="number" id="wLaptopInput" step="0.5" /></div>
+      </div>
+      <button class="btn-warn" style="width:100%; margin-top:8px;" id="btnRecalc">🔄 إعادة توزيع الفاتورة</button>
+    </div>
+  </div>
+
+  <!-- نافذة النسخ الاحتياطي -->
+  <div class="modal-backdrop" id="backupModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>💾 النسخ الاحتياطي</h3>
+        <button class="btn-del-row" data-close="backupModal">✖</button>
+      </div>
+      <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
+        احتفظ بنسخة من جميع الأشهر والمشتركين كملف JSON على جهازك، أو استعدها عند الحاجة.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button class="btn-primary" id="btnExportJson">⬇️ تصدير نسخة احتياطية (JSON)</button>
+        <button class="btn-outline" id="btnImportTrigger">⬆️ استيراد نسخة احتياطية (JSON)</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+      </div>
     </div>
   </div>
 
@@ -341,6 +419,7 @@
 
     let archive = null;
     let currentStmtText = "";
+    let currentFilter = "all";
 
     function setSyncBadge(text, cls = "") {
       const el = document.getElementById("syncStatus");
@@ -352,7 +431,16 @@
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.style.display = "block";
-      setTimeout(() => t.style.display = "none", 2200);
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.style.display = "none", 2600);
+    }
+
+    function toggleFab(force) {
+      const c = document.getElementById("fabContainer");
+      const b = document.getElementById("fabBackdrop");
+      const open = typeof force === "boolean" ? force : !c.classList.contains("open");
+      c.classList.toggle("open", open);
+      b.classList.toggle("open", open);
     }
 
     async function saveArchive() {
@@ -382,16 +470,16 @@
       return Object.keys(archive.months).sort();
     }
 
-    function getDebtDetails(subscriberName, excludeMonthId) {
+    function getDebtDetails(subscriberName, excludeMonthId = null) {
       let totalDebt = 0;
       const unpaidMonths = [];
       sortedMonthIds().forEach(mId => {
-        if (mId === excludeMonthId) return;
+        if (excludeMonthId && mId === excludeMonthId) return;
         const m = archive.months[mId];
         const found = (m.subscribers || []).find(s => s.name === subscriberName && s.active !== false && !s.paid);
         if (found && Number(found.amount) > 0) {
           totalDebt += Number(found.amount);
-          unpaidMonths.push(`${m.label} (${found.amount} ليرة)`);
+          unpaidMonths.push(`${m.label} (${Number(found.amount).toLocaleString()} ليرة)`);
         }
       });
       return { totalDebt, unpaidMonths };
@@ -446,7 +534,6 @@
       lockBtn.textContent = locked ? "🔒 مقفول" : "🔓 مفتوح";
       lockBtn.className = locked ? "btn-lock-on" : "btn-lock-off";
       document.getElementById("lockBanner").classList.toggle("show", locked);
-      document.getElementById("btnDeleteMonth").disabled = locked;
       document.getElementById("btnRecalc").disabled = locked;
       document.getElementById("btnAddSub").disabled = locked;
 
@@ -473,12 +560,18 @@
         const isActive = sub.active !== false;
         const editDisabled = locked || !isActive;
         const debt = getDebtDetails(sub.name, archive.activeMonthId);
+
         if (isActive) {
           activeCount++;
           totalShares += Number(sub.amount) || 0;
           totalPrevDebt += debt.totalDebt;
           if (sub.paid) { collected += Number(sub.amount) || 0; paidCount++; }
         }
+
+        // تطبيق الفلتر السريع للعرض فقط
+        if (currentFilter === "paid" && (!isActive || !sub.paid)) return;
+        if (currentFilter === "unpaid" && (!isActive || sub.paid)) return;
+
         const totalDue = (isActive && !sub.paid ? (Number(sub.amount) || 0) : 0) + debt.totalDebt;
 
         const tr = document.createElement("tr");
@@ -588,8 +681,8 @@
       const totalDue = currentAmt + debt.totalDebt;
 
       let msg = `السلام عليكم ورحمة الله وبركاته\nأخي ${sub.name}، تفاصيل اشتراك النت\n*عن شهر ${state.label}*\nالسرعة ${state.speed}\n`;
-      if (!sub.paid) msg += `- حصة هذا الشهر (${formatDevices(sub)}): *${currentAmt} ليرة*\n`;
-      if (debt.totalDebt > 0) msg += `- رصيد متراكم سابق (*${debt.totalDebt} ليرة*) عن:\n  ${debt.unpaidMonths.join("\n  ")}\n`;
+      if (!sub.paid) msg += `- حصة هذا الشهر (${formatDevices(sub)}): *${currentAmt.toLocaleString()} ليرة*\n`;
+      if (debt.totalDebt > 0) msg += `- رصيد متراكم سابق (*${debt.totalDebt.toLocaleString()} ليرة*) عن:\n  ${debt.unpaidMonths.join("\n  ")}\n`;
       msg += `\n*الإجمالي المطلوب: ${totalDue.toLocaleString()} ليرة*\nنرجو التكرم بتسديد المبلغ، وجزاك الله خيراً.`;
       return msg;
     }
@@ -608,10 +701,7 @@
       const state = getCurrentMonth();
       const sub = state.subscribers[idx];
 
-      if (action === "stmt") {
-        openStatement(sub.name);
-        return;
-      }
+      if (action === "stmt") { openStatement(sub.name); return; }
       if (action === "wa") {
         navigator.clipboard.writeText(buildSingleMessage(sub)).then(() => showToast(`تم نسخ رسالة ${sub.name}`));
         return;
@@ -655,9 +745,125 @@
     document.getElementById("mobileList").addEventListener("click", handleAction);
     document.getElementById("mobileList").addEventListener("change", handleFieldChange);
 
-    document.getElementById("btnCloseStmt").addEventListener("click", () => document.getElementById("stmtModal").classList.remove("open"));
-    document.getElementById("stmtModal").addEventListener("click", (e) => { if (e.target.id === "stmtModal") e.target.classList.remove("open"); });
-    document.getElementById("btnCopyStmt").addEventListener("click", () => navigator.clipboard.writeText(currentStmtText).then(() => showToast("تم نسخ كشف الحساب للواتساب!")));
+    // أزرار الفلترة
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    // إغلاق النوافذ المنبثقة
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => document.getElementById(btn.dataset.close).classList.remove("open"));
+    });
+    document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+      backdrop.addEventListener("click", e => { if (e.target === backdrop) backdrop.classList.remove("open"); });
+    });
+
+    document.getElementById("btnCopyStmt").addEventListener("click", () => {
+      navigator.clipboard.writeText(currentStmtText).then(() => showToast("تم نسخ كشف الحساب للواتساب!"));
+    });
+
+    // الزر العائم (FAB)
+    document.getElementById("fabToggle").addEventListener("click", () => toggleFab());
+    document.getElementById("fabBackdrop").addEventListener("click", () => toggleFab(false));
+
+    document.getElementById("fabAddSub").addEventListener("click", () => {
+      toggleFab(false);
+      if (isCurrentLocked()) return showToast("الشهر مقفول، افتح القفل أولاً لإضافة مشترك");
+      document.getElementById("addSubModal").classList.add("open");
+    });
+
+    document.getElementById("fabSettings").addEventListener("click", () => {
+      toggleFab(false);
+      document.getElementById("settingsModal").classList.add("open");
+    });
+
+    document.getElementById("fabBackup").addEventListener("click", () => {
+      toggleFab(false);
+      document.getElementById("backupModal").classList.add("open");
+    });
+
+    // غير المسددين (الشهر الحالي فقط)
+    document.getElementById("fabUnpaidMonth").addEventListener("click", () => {
+      toggleFab(false);
+      const state = getCurrentMonth();
+      const activeSubs = state.subscribers.filter(s => s.active !== false);
+      const unpaid = activeSubs.filter(s => !s.paid && !isMe(s.name));
+      if (!unpaid.length) return showToast("الكل سدّد لهذا الشهر! ✔");
+      const lines = unpaid.map(s => `- ${s.name} (${formatDevices(s)}): *${Number(s.amount).toLocaleString()} ليرة*`).join("\n");
+      const totalUnpaid = unpaid.reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
+      const msg = `السلام عليكم ورحمة الله وبركاته\n\nتذكير بغير المسددين لاشتراك النت\n*عن شهر ${state.label}*\n\n${lines}\n\n*الإجمالي المتبقي للشهر: ${totalUnpaid.toLocaleString()} ليرة*\nنرجو من الإخوة الكرام التكرم بتسديد المبالغ، وجزاكم الله خيراً.`;
+      navigator.clipboard.writeText(msg).then(() => showToast("تم نسخ رسالة غير المسددين للشهر!"));
+    });
+
+    // كشف الديون (تراكمي لجميع الأشهر — غير المسددين فقط)
+    document.getElementById("fabDebts").addEventListener("click", () => {
+      toggleFab(false);
+      const allNames = new Set();
+      sortedMonthIds().forEach(mId => {
+        (archive.months[mId].subscribers || []).forEach(s => {
+          if (s.active !== false && !isMe(s.name)) allNames.add(s.name);
+        });
+      });
+
+      const lines = [];
+      let grandTotal = 0;
+      allNames.forEach(name => {
+        const debt = getDebtDetails(name, null);
+        if (debt.totalDebt > 0) {
+          grandTotal += debt.totalDebt;
+          lines.push(`- ${name}: *${debt.totalDebt.toLocaleString()} ليرة*\n  (${debt.unpaidMonths.join(' + ')})`);
+        }
+      });
+
+      if (!lines.length) return showToast("لا توجد أي ديون متراكمة! ✔");
+      const msg = `السلام عليكم ورحمة الله وبركاته\n\n*كشف الديون المتراكمة (جميع الأشهر)*\n\n${lines.join("\n")}\n\n*الإجمالي الكلي المطلوب تحصيله: ${grandTotal.toLocaleString()} ليرة*\nنرجو التكرم بالتسديد، وجزاكم الله خيراً.`;
+      navigator.clipboard.writeText(msg).then(() => showToast("تم نسخ كشف الديون!"));
+    });
+
+    // التصدير والاستيراد JSON
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      if (!archive) return;
+      const blob = new Blob([JSON.stringify(archive, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `net-bill-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("تم تنزيل النسخة الاحتياطية ✔");
+    });
+
+    document.getElementById("btnImportTrigger").addEventListener("click", () => {
+      document.getElementById("importFileInput").click();
+    });
+
+    document.getElementById("importFileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed.months || !parsed.activeMonthId) throw new Error("ملف غير صالح");
+          if (confirm("هل أنت متأكد من استعادة هذه النسخة؟ ستُستبدل البيانات الحالية.")) {
+            archive = parsed;
+            saveArchive();
+            render();
+            document.getElementById("backupModal").classList.remove("open");
+            showToast("تمت استعادة النسخة الاحتياطية ✔");
+          }
+        } catch (err) {
+          alert("الملف المختار غير صالح أو تالف.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
 
     document.getElementById("btnToggleLock").addEventListener("click", () => {
       const state = getCurrentMonth();
@@ -667,15 +873,51 @@
       showToast(state.locked ? "🔒 تم قفل الشهر" : "🔓 تم فتح الشهر للتعديل");
     });
 
-    document.getElementById("monthSelect").addEventListener("change", e => { archive.activeMonthId = e.target.value; saveArchive(); render(); });
+    document.getElementById("monthSelect").addEventListener("change", e => {
+      archive.activeMonthId = e.target.value;
+      saveArchive();
+      render();
+    });
+
+    // منطق التنقل الذكي لزر "شهر جديد" + اقتراح الاسم + القفل التلقائي
     document.getElementById("btnNewMonth").addEventListener("click", () => {
-      const name = prompt("اسم الشهر الجديد (مثلاً: كانون الثاني (1) 2027):");
-      if (!name || !name.trim()) return;
-      const newId = "z-" + Date.now();
+      const ids = sortedMonthIds();
+      const currentIdx = ids.indexOf(archive.activeMonthId);
+
+      // إذا كنت تتصفح شهراً قديماً: ينقلك للشهر التالي بدلاً من الإنشاء
+      if (currentIdx !== -1 && currentIdx < ids.length - 1) {
+        archive.activeMonthId = ids[currentIdx + 1];
+        saveArchive();
+        render();
+        showToast("أنت تتصفح شهراً قديماً — تم نقلك للشهر التالي ⏭");
+        return;
+      }
+
       const prev = getCurrentMonth();
+      const monthNames = [
+        "كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران",
+        "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"
+      ];
+
+      let suggestedName = "";
+      const match = prev.label.match(/\((\d{1,2})\)\s*(\d{4})/);
+      if (match) {
+        let mNum = parseInt(match[1], 10) + 1;
+        let year = parseInt(match[2], 10);
+        if (mNum > 12) { mNum = 1; year++; }
+        suggestedName = `${monthNames[mNum - 1]} (${mNum}) ${year}`;
+      }
+
+      const name = prompt("اسم الشهر الجديد (يمكنك التعديل أو الضغط على حسناً مباشرة):", suggestedName);
+      if (!name || !name.trim()) return;
+
+      const newId = "z-" + Date.now();
       prev.locked = true;
       archive.months[newId] = {
-        label: name.trim(), speed: prev.speed, totalBill: prev.totalBill, baseFee: prev.baseFee ?? 340,
+        label: name.trim(),
+        speed: prev.speed,
+        totalBill: prev.totalBill,
+        baseFee: prev.baseFee ?? 340,
         locked: false,
         weights: { ...(prev.weights || { phone: 1, tv: 1.5, laptop: 2 }) },
         subscribers: prev.subscribers.map(s => ({ ...s, paid: isMe(s.name) }))
@@ -685,53 +927,28 @@
       render();
       showToast(`تم إنشاء "${name.trim()}" وقفل "${prev.label}" تلقائياً 🔒`);
     });
-    document.getElementById("btnDeleteMonth").addEventListener("click", () => {
-      if (isCurrentLocked()) return showToast("الشهر مقفول، افتح القفل أولاً");
-      if (Object.keys(archive.months).length <= 1) return alert("لا يمكن حذف الشهر الوحيد.");
-      if (confirm(`حذف شهر "${getCurrentMonth().label}"؟`)) {
-        delete archive.months[archive.activeMonthId];
-        archive.activeMonthId = sortedMonthIds()[0];
-        saveArchive(); render();
-      }
-    });
+
     document.getElementById("btnAddSub").addEventListener("click", () => {
       if (isCurrentLocked()) return showToast("الشهر مقفول، افتح القفل أولاً");
       const nameEl = document.getElementById("newSubName");
       const name = nameEl.value.trim();
       if (!name) return alert("يرجى كتابة الاسم.");
       getCurrentMonth().subscribers.push({
-        name, phones: Number(document.getElementById("newSubPhones").value) || 0,
+        name,
+        phones: Number(document.getElementById("newSubPhones").value) || 0,
         tvs: Number(document.getElementById("newSubTvs").value) || 0,
         laptops: Number(document.getElementById("newSubLaptops").value) || 0,
-        amount: 0, paid: isMe(name), active: true
+        amount: 0,
+        paid: isMe(name),
+        active: true
       });
       nameEl.value = "";
+      document.getElementById("addSubModal").classList.remove("open");
       recalculateAll(true);
       showToast(`تمت إضافة "${name}"`);
     });
+
     document.getElementById("btnRecalc").addEventListener("click", () => recalculateAll(false));
-
-    document.getElementById("btnCopyUnpaid").addEventListener("click", () => {
-      const state = getCurrentMonth();
-      const activeSubs = state.subscribers.filter(s => s.active !== false);
-      const unpaid = activeSubs.filter(s => !s.paid && !isMe(s.name));
-      const lines = unpaid.map(s => {
-        const debt = getDebtDetails(s.name, archive.activeMonthId);
-        const debtNote = debt.totalDebt > 0 ? ` + متراكم *${debt.totalDebt} ليرة* (${debt.unpaidMonths.join('، ')})` : "";
-        return `- ${s.name} (${formatDevices(s)}): *${s.amount} ليرة*${debtNote}`;
-      }).join("\n");
-      const msg = `السلام عليكم ورحمة الله وبركاته\n\nتفاصيل اشتراك النت\n*عن شهر ${state.label}*\nالسرعة ${state.speed}\n\nالتكلفة الإجمالية للباقة هي ${Number(state.totalBill).toLocaleString()} ليرة موزعة على ${activeSubs.length} مشتركين\n\n${lines}\n\nنرجو من الإخوة الكرام التكرم بتسديد المبالغ`;
-      navigator.clipboard.writeText(msg).then(() => showToast("تم نسخ رسالة غير المسدّدين!"));
-    });
-
-    document.getElementById("btnCopyAll").addEventListener("click", () => {
-      const state = getCurrentMonth();
-      const activeSubs = state.subscribers.filter(s => s.active !== false);
-      const others = activeSubs.filter(s => !isMe(s.name));
-      const lines = others.map(s => `- ${s.name} (${formatDevices(s)}): *${s.amount} ليرة*`).join("\n");
-      const msg = `السلام عليكم ورحمة الله وبركاته\n\nتفاصيل اشتراك النت\n*عن شهر ${state.label}*\nالسرعة ${state.speed}\n\nالتكلفة الإجمالية للباقة هي ${Number(state.totalBill).toLocaleString()} ليرة موزعة على ${activeSubs.length} مشتركين\n\n${lines}\n\nنرجو من الإخوة الكرام التكرم بتسديد المبالغ`;
-      navigator.clipboard.writeText(msg).then(() => showToast("تم نسخ الرسالة الكاملة!"));
-    });
 
     document.getElementById("monthInput").addEventListener("change", e => { if (isCurrentLocked()) return; getCurrentMonth().label = e.target.value; saveArchive(); render(); });
     document.getElementById("speedInput").addEventListener("change", e => { if (isCurrentLocked()) return; getCurrentMonth().speed = e.target.value; saveArchive(); render(); });
