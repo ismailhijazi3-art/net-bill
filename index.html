@@ -537,7 +537,7 @@
       });
 
       const remaining = Math.max(0, Number(state.totalBill) - collected);
-      document.getElementById("headerSub").textContent = `${state.label} • ${paidCount}/${activeCount} دفعوا`;
+      document.getElementById("headerSub").textContent = `${state.label} • ${paidCount}/${activeCount} تم الدفع`;
       document.getElementById("totalBillDisplay").textContent = `${Number(state.totalBill).toLocaleString()}`;
       document.getElementById("totalSharesDisplay").textContent = `${totalShares.toLocaleString()}`;
       document.getElementById("collectedDisplay").textContent = `${collected.toLocaleString()}`;
