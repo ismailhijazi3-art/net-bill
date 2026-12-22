@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>إدارة اشتراك الإنترنت - البناية (سحابي)</title>
+  <title>إدارة اشتراك الإنترنت - البناية</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -112,6 +112,62 @@
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
       background: #323232; color: #fff; padding: 10px 20px; border-radius: 8px;
       font-size: 0.9rem; display: none; z-index: 999;
+    }
+
+    /* التجاوب التلقائي: يتحول لبطاقات على الجوال، وجدول على الكمبيوتر */
+    @media (max-width: 768px) {
+      body { padding: 8px; }
+      header { padding: 14px; }
+      header h1 { font-size: 1.15rem; }
+      .summary-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .stat-card { padding: 10px 8px; }
+      .stat-card .value { font-size: 1.05rem; }
+
+      .table-wrap { background: transparent; border: none; overflow: visible; }
+      table, thead, tbody, th, td, tr { display: block; width: 100%; min-width: 0; }
+      thead { display: none; }
+
+      tbody tr {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin-bottom: 12px;
+        padding: 12px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      }
+      tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        text-align: left;
+        border-bottom: 1px dashed #eee;
+        padding: 7px 4px;
+        font-size: 0.92rem;
+      }
+      tbody td:last-child { border-bottom: none; justify-content: center; gap: 10px; padding-top: 10px; }
+      tbody td::before {
+        font-weight: 600;
+        color: var(--muted);
+        font-size: 0.85rem;
+        text-align: right;
+      }
+      tbody td:nth-child(1) { display: none; }
+      tbody td:nth-child(2) {
+        justify-content: center; font-size: 1.1rem; background: #f8f9fa;
+        border-radius: 8px; margin-bottom: 6px; border-bottom: none; padding: 8px;
+      }
+      tbody td:nth-child(3)::before { content: "جوالات"; }
+      tbody td:nth-child(4)::before { content: "شاشات"; }
+      tbody td:nth-child(5)::before { content: "لابتوب"; }
+      tbody td:nth-child(6)::before { content: "حصة الشهر"; }
+      tbody td:nth-child(7)::before { content: "المتراكم سابقاً"; }
+      tbody td:nth-child(8)::before { content: "الإجمالي المطلوب"; }
+      tbody td:nth-child(9)::before { content: "حالة الدفع"; }
+      tbody td:nth-child(10)::before { content: "الاشتراك"; }
+
+      .mini-input, .amount-input { width: 80px; padding: 6px; font-size: 0.95rem; }
+      .status-btn { padding: 7px 14px; font-size: 0.88rem; }
+      .debt-months { text-align: left; max-width: 180px; }
     }
   </style>
 </head>
@@ -446,7 +502,6 @@
       return msg;
     }
 
-    // Event Delegation for table inputs & buttons
     document.getElementById("subscribersBody").addEventListener("change", e => {
       const idx = Number(e.target.dataset.idx);
       const field = e.target.dataset.field;
@@ -571,7 +626,6 @@
     document.getElementById("wTvInput").addEventListener("change", e => { getCurrentMonth().weights.tv = Number(e.target.value) || 0; recalculateAll(true); });
     document.getElementById("wLaptopInput").addEventListener("change", e => { getCurrentMonth().weights.laptop = Number(e.target.value) || 0; recalculateAll(true); });
 
-    // Real-time Firestore listener
     onSnapshot(docRef, (snap) => {
       if (snap.exists()) {
         archive = snap.data();
