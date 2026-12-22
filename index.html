@@ -673,6 +673,7 @@
       if (!name || !name.trim()) return;
       const newId = "z-" + Date.now();
       const prev = getCurrentMonth();
+      prev.locked = true;
       archive.months[newId] = {
         label: name.trim(), speed: prev.speed, totalBill: prev.totalBill, baseFee: prev.baseFee ?? 340,
         locked: false,
