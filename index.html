@@ -681,7 +681,9 @@
         subscribers: prev.subscribers.map(s => ({ ...s, paid: isMe(s.name) }))
       };
       archive.activeMonthId = newId;
-      saveArchive(); render();
+      saveArchive();
+      render();
+      showToast(`تم إنشاء "${name.trim()}" وقفل "${prev.label}" تلقائياً 🔒`);
     });
     document.getElementById("btnDeleteMonth").addEventListener("click", () => {
       if (isCurrentLocked()) return showToast("الشهر مقفول، افتح القفل أولاً");
